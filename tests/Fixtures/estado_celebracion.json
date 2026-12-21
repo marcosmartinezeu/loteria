@@ -1,0 +1,13 @@
+{
+    "estadoCelebracionLNAC": false,
+    "sorteoEnCelebracionLNAC": {
+        "anyo": 2026,
+        "numero": 101,
+        "drawId": 1331909101,
+        "cdc": 13319,
+        "min": 0,
+        "max": 99999,
+        "drawIdNavidad": 1332409102,
+        "drawIdNinyo": 1333909001
+    }
+}

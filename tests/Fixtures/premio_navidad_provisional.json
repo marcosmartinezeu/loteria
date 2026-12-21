@@ -1,0 +1,25 @@
+{
+    "tipoSorteo": "N",
+    "tipoSorteoGeneral": "T",
+    "fechaSorteo": "2026-12-22T08:30:00.000Z",
+    "drawIdSorteo": "1332409102",
+    "importePorDefecto": 2000,
+    "premioEspecial": {
+        "numero": null,
+        "fraccion": null,
+        "serie": null,
+        "premio": null
+    },
+    "compruebe": [
+        {
+            "decimo": "072451",
+            "prize": 40000000,
+            "prizeType": "G"
+        },
+        {
+            "decimo": "000012",
+            "prize": 2000,
+            "prizeType": "R"
+        }
+    ]
+}
