@@ -74,6 +74,18 @@ final class SelaeClient
             }
         }
 
+        $associatedPrizes = [];
+        foreach ($data['listadoPremiosAsociados'] ?? [] as $key => $value) {
+            if (!is_array($value)) {
+                continue;
+            }
+
+            $prize = (int) ($value['prize'] ?? 0);
+            if ($prize > 0) {
+                $associatedPrizes[(string) $key] = ['prize' => $prize];
+            }
+        }
+
         return new DrawResult(
             drawId: (int) ($data['drawIdSorteo'] ?? $drawId),
             drawDate: isset($data['fechaSorteo']) ? (string) $data['fechaSorteo'] : null,
@@ -81,6 +93,7 @@ final class SelaeClient
             defaultAmount: (int) ($data['importePorDefecto'] ?? 0),
             provisional: $provisional,
             numbers: $numbers,
+            associatedPrizes: $associatedPrizes,
         );
     }
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Command;
 
+use App\Loteria\DrawResult;
 use App\Loteria\DrawState;
 use App\Loteria\PrizeCache;
 use App\Loteria\PrizeChecker;
@@ -127,6 +128,14 @@ HELP);
             }
 
             $cachedDraw = $fresh ? null : $this->cache->loadDraw($drawId);
+            if (
+                $cachedDraw !== null
+                && ($cachedDraw['provisional'] ?? false)
+                && !array_key_exists('associatedPrizes', $cachedDraw)
+            ) {
+                $cachedDraw = null;
+            }
+
             $results = [];
             $missing = [];
 
@@ -163,6 +172,14 @@ HELP);
                         ];
                     }
                 } else {
+                    $resolved = [];
+                    foreach ($missing as $number) {
+                        $entry = $this->resolveEntry($fetched, $number);
+                        if ($entry !== null) {
+                            $resolved[$number] = $entry;
+                        }
+                    }
+
                     $existingNumbers = is_array($cachedDraw['numbers'] ?? null) ? $cachedDraw['numbers'] : [];
                     $updatedDraw = [
                         'drawId' => $fetched->drawId,
@@ -170,15 +187,16 @@ HELP);
                         'drawType' => $fetched->drawType,
                         'defaultAmount' => $fetched->defaultAmount,
                         'provisional' => $fetched->provisional,
+                        'associatedPrizes' => $fetched->associatedPrizes,
                         'updatedAt' => (new \DateTimeImmutable())->format(DATE_ATOM),
-                        'numbers' => array_replace($existingNumbers, $fetched->numbers),
+                        'numbers' => array_replace($existingNumbers, $fetched->numbers, $resolved),
                     ];
                     $this->cache->saveDraw($updatedDraw);
                     $cachedDraw = $updatedDraw;
 
                     foreach ($missing as $number) {
-                        if (isset($fetched->numbers[$number])) {
-                            $entry = $fetched->numbers[$number];
+                        if (isset($resolved[$number])) {
+                            $entry = $resolved[$number];
                             $results[$number] = [
                                 'numero' => $this->checker->displayNumber($number),
                                 'premio' => $this->checker->prizeInEuros($entry, $fetched->defaultAmount, $amount),
@@ -210,6 +228,20 @@ HELP);
         } catch (\Throwable $exception) {
             return $this->fail($io, $output, $jsonMode, $exception->getMessage());
         }
+    }
+
+    /**
+     * @return array{prize: int, types: list<string>}|null
+     */
+    private function resolveEntry(DrawResult $draw, string $number): ?array
+    {
+        if (!$draw->provisional) {
+            return $draw->numbers[$number] ?? null;
+        }
+
+        $entry = $this->checker->calculateProvisional($draw->numbers, $draw->associatedPrizes, $number);
+
+        return $entry['prize'] > 0 ? $entry : null;
     }
 
     /**

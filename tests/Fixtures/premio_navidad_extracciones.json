@@ -1,0 +1,86 @@
+{
+  "tipoSorteo": "N",
+  "tipoSorteoGeneral": "T",
+  "fechaSorteo": "2026-12-22T08:30:00.000Z",
+  "drawIdSorteo": "1332409102",
+  "importePorDefecto": 2000,
+  "premioEspecial": {
+    "numero": null,
+    "fraccion": null,
+    "serie": null,
+    "premio": null
+  },
+  "listadoPremiosAsociados": {
+    "aproximacion1": {
+      "prize": 200000
+    },
+    "aproximacion2": {
+      "prize": 125000
+    },
+    "aproximacion3": {
+      "prize": 96000
+    },
+    "centena1": {
+      "prize": 10000
+    },
+    "centena2": {
+      "prize": 10000
+    },
+    "centena3": {
+      "prize": 10000
+    },
+    "centena41": {
+      "prize": 10000
+    },
+    "centena42": {
+      "prize": 10000
+    },
+    "terminacion1_4cifras": null,
+    "terminacion1_3cifras": null,
+    "terminacion1_2cifras": {
+      "prize": 10000
+    },
+    "terminacion2_3cifras": null,
+    "terminacion2_2cifras": {
+      "prize": 10000
+    },
+    "terminacion3_2cifras": {
+      "prize": 10000
+    },
+    "reintegro_gordo": {
+      "prize": 2000
+    }
+  },
+  "compruebe": [
+    {
+      "decimo": "011076",
+      "prize": 40000000,
+      "prizeType": "G"
+    },
+    {
+      "decimo": "041078",
+      "prize": 12500000,
+      "prizeType": "Z"
+    },
+    {
+      "decimo": "065539",
+      "prize": 5000000,
+      "prizeType": "Y"
+    },
+    {
+      "decimo": "083256",
+      "prize": 2000000,
+      "prizeType": "H"
+    },
+    {
+      "decimo": "063042",
+      "prize": 2000000,
+      "prizeType": "H"
+    },
+    {
+      "decimo": "038726",
+      "prize": 10000,
+      "prizeType": "P5"
+    }
+  ]
+}

@@ -79,4 +79,48 @@ final class PrizeCheckerTest extends TestCase
     {
         self::assertSame(0.0, $this->checker->prizeInEuros(['prize' => 0, 'types' => []], 300, 20.0));
     }
+
+    public function testCalculatesProvisionalExactAndAssociatedPrizes(): void
+    {
+        $entries = [
+            '011076' => ['prize' => 40000000, 'types' => ['G']],
+            '041078' => ['prize' => 12500000, 'types' => ['Z']],
+            '038726' => ['prize' => 10000, 'types' => ['P5']],
+        ];
+        $associated = [
+            'aproximacion1' => ['prize' => 200000],
+            'centena1' => ['prize' => 10000],
+            'centena2' => ['prize' => 10000],
+            'terminacion2_2cifras' => ['prize' => 10000],
+            'reintegro_gordo' => ['prize' => 2000],
+        ];
+
+        $centena = $this->checker->calculateProvisional($entries, $associated, '011070');
+        self::assertSame(10000, $centena['prize']);
+        self::assertSame(['Centena 1er premio'], $centena['types']);
+
+        $terminacion = $this->checker->calculateProvisional($entries, $associated, '054578');
+        self::assertSame(10000, $terminacion['prize']);
+        self::assertSame(['Terminación 2 cifras 2º premio'], $terminacion['types']);
+
+        $reintegro = $this->checker->calculateProvisional($entries, $associated, '061826');
+        self::assertSame(2000, $reintegro['prize']);
+        self::assertSame(['Reintegro'], $reintegro['types']);
+
+        $pedrea = $this->checker->calculateProvisional($entries, $associated, '038726');
+        self::assertSame(12000, $pedrea['prize']);
+        self::assertSame(['Pedrea', 'Reintegro'], $pedrea['types']);
+
+        $primero = $this->checker->calculateProvisional($entries, $associated, '011076');
+        self::assertSame(40000000, $primero['prize']);
+        self::assertSame(['1er premio'], $primero['types']);
+
+        $combinado = $this->checker->calculateProvisional($entries, $associated, '011077');
+        self::assertSame(210000, $combinado['prize']);
+        self::assertSame(['Aproximación 1er premio', 'Centena 1er premio'], $combinado['types']);
+
+        $sinPremio = $this->checker->calculateProvisional($entries, $associated, '099999');
+        self::assertSame(0, $sinPremio['prize']);
+        self::assertSame([], $sinPremio['types']);
+    }
 }

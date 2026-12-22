@@ -100,6 +100,29 @@ final class SelaeClientTest extends TestCase
         self::assertCount(1, array_filter($requestedUrls, static fn (string $url): bool => str_contains($url, 'premioDecimoProvisionalWeb')));
     }
 
+    public function testReadsAssociatedPrizesFromProvisionalPayload(): void
+    {
+        $httpClient = new MockHttpClient(function (string $method, string $url): MockResponse {
+            if (str_contains($url, '/es/loteria-nacional')) {
+                return new MockResponse('<html></html>');
+            }
+
+            if (str_contains($url, 'premioDecimoProvisionalWeb')) {
+                return MockResponse::fromFile(__DIR__.'/../Fixtures/premio_navidad_extracciones.json');
+            }
+
+            self::fail('Unexpected request: '.$url);
+        });
+
+        $client = new SelaeClient($httpClient);
+        $result = $client->fetchDraw(1332409102, new DrawState(true, 1332409102, 1332409102, 1333909001));
+
+        self::assertNotNull($result);
+        self::assertSame(10000, $result->associatedPrizes['centena1']['prize']);
+        self::assertSame(2000, $result->associatedPrizes['reintegro_gordo']['prize']);
+        self::assertSame(['prize' => 12500000, 'types' => ['Z']], $result->numbers['041078']);
+    }
+
     public function testReturnsNullWhenDrawHasNoExtractionsYet(): void
     {
         $httpClient = new MockHttpClient(function (string $method, string $url): MockResponse {

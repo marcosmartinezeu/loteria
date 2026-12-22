@@ -71,6 +71,53 @@ final class ComprobarLoteriaCommandTest extends TestCase
         self::assertSame(2, $this->requestCount);
     }
 
+    public function testCalculatesProvisionalAssociatedPrizesAndCachesWinners(): void
+    {
+        $command = $this->createCommand(live: true);
+        $tester = new CommandTester($command);
+
+        $status = $tester->execute([
+            'numeros' => ['11070', '54578', '61826', '99999'],
+            '--sorteo' => 'navidad',
+            '--json' => true,
+        ]);
+
+        self::assertSame(Command::SUCCESS, $status);
+        $payload = json_decode($tester->getDisplay(), true, 512, JSON_THROW_ON_ERROR);
+        self::assertTrue($payload['provisional']);
+        self::assertSame('100', (string) $payload['results'][0]['premio']);
+        self::assertSame('11070', $payload['results'][0]['numero']);
+        self::assertSame(['Centena 1er premio'], $payload['results'][0]['tipos']);
+        self::assertSame('100', (string) $payload['results'][1]['premio']);
+        self::assertSame(['Terminación 2 cifras 2º premio'], $payload['results'][1]['tipos']);
+        self::assertSame('20', (string) $payload['results'][2]['premio']);
+        self::assertSame(['Reintegro'], $payload['results'][2]['tipos']);
+        self::assertSame('0', (string) $payload['results'][3]['premio']);
+        self::assertSame('sin_premio', $payload['results'][3]['estado']);
+        self::assertSame(220, $payload['total']);
+
+        $cachedDraw = json_decode((string) file_get_contents($this->projectDir.'/var/loterias/1332409102.json'), true, 512, JSON_THROW_ON_ERROR);
+        self::assertArrayHasKey('011070', $cachedDraw['numbers']);
+        self::assertArrayHasKey('054578', $cachedDraw['numbers']);
+        self::assertArrayHasKey('061826', $cachedDraw['numbers']);
+        self::assertArrayNotHasKey('099999', $cachedDraw['numbers']);
+        self::assertArrayHasKey('associatedPrizes', $cachedDraw);
+        self::assertSame(10000, $cachedDraw['associatedPrizes']['centena1']['prize']);
+
+        $this->requestCount = 0;
+        $status = $tester->execute([
+            'numeros' => ['11070', '54578', '61826'],
+            '--sorteo' => 'navidad',
+            '--json' => true,
+        ]);
+
+        self::assertSame(Command::SUCCESS, $status);
+        self::assertSame(0, $this->requestCount);
+        $payload = json_decode($tester->getDisplay(), true, 512, JSON_THROW_ON_ERROR);
+        self::assertSame('cache', $payload['results'][0]['origen']);
+        self::assertSame(220, $payload['total']);
+    }
+
     public function testReportsNotAvailableWithoutTouchingDrawCache(): void
     {
         $command = $this->createCommand(static fn (string $url): MockResponse => MockResponse::fromFile(__DIR__.'/../Fixtures/premio_no_disponible.json'));
@@ -129,10 +176,10 @@ final class ComprobarLoteriaCommandTest extends TestCase
         self::assertSame(['Números duplicados ignorados: 72451.'], $payload['warnings']);
     }
 
-    private function createCommand(?\Closure $premiosResponse = null): ComprobarLoteriaCommand
+    private function createCommand(?\Closure $premiosResponse = null, bool $live = false): ComprobarLoteriaCommand
     {
         $this->requestCount = 0;
-        $httpClient = new MockHttpClient(function (string $method, string $url, array $options) use ($premiosResponse): MockResponse {
+        $httpClient = new MockHttpClient(function (string $method, string $url, array $options) use ($premiosResponse, $live): MockResponse {
             ++$this->requestCount;
 
             if (str_contains($url, '/es/loteria-nacional')) {
@@ -142,7 +189,7 @@ final class ComprobarLoteriaCommandTest extends TestCase
             }
 
             if (str_contains($url, 'estadoCelebracionLNAC.json')) {
-                return MockResponse::fromFile(__DIR__.'/../Fixtures/estado_celebracion.json');
+                return MockResponse::fromFile(__DIR__.'/../Fixtures/'.($live ? 'estado_celebracion_en_curso.json' : 'estado_celebracion.json'));
             }
 
             if (str_contains($url, 'premioDecimo')) {
@@ -150,7 +197,7 @@ final class ComprobarLoteriaCommandTest extends TestCase
                     return $premiosResponse($url);
                 }
 
-                return MockResponse::fromFile(__DIR__.'/../Fixtures/premio_navidad_provisional.json');
+                return MockResponse::fromFile(__DIR__.'/../Fixtures/'.($live ? 'premio_navidad_extracciones.json' : 'premio_navidad_provisional.json'));
             }
 
             self::fail('Unexpected request: '.$url);

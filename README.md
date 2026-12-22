@@ -61,13 +61,15 @@ The command reads two SELAE services:
 - `GET /servicios/premioDecimoProvisionalWeb` while a draw is in progress.
 - `GET /f/loterias/estaticos/json/estadoCelebracionLNAC.json` to resolve the Christmas, El Niño and current draw ids.
 
-Requests use browser-like headers and keep the cookies returned by the site. The source returns all winning entries in `compruebe[]`; the command matches the requested number against them.
+Requests use browser-like headers and keep the cookies returned by the site. For finished draws, the source returns all winning entries in `compruebe[]` and the command matches the requested number against them.
+
+For live draws, the provisional endpoint also returns `listadoPremiosAsociados` with the prizes for approximations, centenas, endings and the refund. The command applies the same matching rules as the official website: exact entries from `compruebe[]` plus those associated prizes. A number can accumulate more than one prize.
 
 Prizes are returned by SELAE in cents for the draw's default stake. The command scales the prize to `--importe`, which defaults to 20 EUR. For the Christmas draw the default stake is already 20 EUR, so values are not changed.
 
 ### Local cache
 
-- `var/loterias/{drawId}.json` stores the winning numbers returned by the source for each draw.
+- `var/loterias/{drawId}.json` stores the winning numbers returned by the source for each draw. For live draws it also stores the associated prizes and any requested numbers that win through those rules.
 - If a requested number is already in the cache, the command answers from the cache without HTTP requests.
 - If any requested number is missing, the command makes one request to the source, updates the cache with all returned winning numbers and answers all requested numbers.
 - Numbers without a prize are not cached.
@@ -76,7 +78,7 @@ Prizes are returned by SELAE in cents for the draw's default stake. The command 
 
 ### Live draws
 
-When a draw is in progress, the provisional endpoint is used and the output is marked as provisional. The command matches the entries returned in `compruebe[]`. The additional suffix and approximation rules applied by the official website during a live draw are not replicated.
+When a draw is in progress, the provisional endpoint is used and the output is marked as provisional. The command applies the exact entries and the associated prizes of the official website. Provisional winners calculated from associated prizes are saved in the draw cache after the first source query.
 
 ## Tests
 
