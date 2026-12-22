@@ -148,8 +148,8 @@ HELP);
             $noDisponible = false;
 
             if ($missing !== []) {
-                $state ??= $this->resolveState($fresh, self::STATE_TTL_CURRENT);
-                $fetched = $this->client->fetchDraw($drawId, $state);
+                $fetchState = $this->resolveState($fresh && $state === null, self::STATE_TTL_CURRENT);
+                $fetched = $this->client->fetchDraw($drawId, $fetchState);
 
                 if ($fetched === null) {
                     $noDisponible = true;

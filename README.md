@@ -71,7 +71,7 @@ Prizes are returned by SELAE in cents for the draw's default stake. The command 
 - If a requested number is already in the cache, the command answers from the cache without HTTP requests.
 - If any requested number is missing, the command makes one request to the source, updates the cache with all returned winning numbers and answers all requested numbers.
 - Numbers without a prize are not cached.
-- If SELAE responds with `E019` (results not available yet), the cache is not modified.
+- If SELAE responds with `E019` or `E020` (results not available yet, including the start of a live draw), the cache is not modified.
 - `var/loterias/state.json` caches the draw state briefly.
 
 ### Live draws

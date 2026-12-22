@@ -44,11 +44,12 @@ final class SelaeClient
         $data = $this->requestJson($url);
 
         if (is_string($data)) {
-            if ($data === 'E019') {
+            $code = trim($data);
+            if (in_array($code, ['E019', 'E020'], true)) {
                 return null;
             }
 
-            throw new \RuntimeException(sprintf('SELAE returned an unexpected response code: %s', $data));
+            throw new \RuntimeException(sprintf('SELAE returned an unexpected response code: %s', $code));
         }
 
         $numbers = [];
